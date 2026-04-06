@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamLuck</title>
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="shortcut icon" href="img/favico.png" type="image/x-icon">
+</head>
+
+<body>
+
+    <main class="main-layout">
+        <section class="visual-stage">
+            <header class="overlay-header">
+                <h1 class="page-title">STREAMLUCK</h1>
+                <span>SYSTEM V21</span>
+            </header>
+
+            <div class="search-widget">
+                <div class="search-tabs">
+                    <button id="tabPlayers" class="search-tab active">
+                        👥 Jugadores
+                    </button>
+
+                    <button id="tabWeekly" class="search-tab">
+                        📆 Semanal
+                    </button>
+
+                    <button id="tabHistory" class="search-tab">
+                        🏆 Anual
+                    </button>
+                </div>
+
+                <div class="search-header">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="searchInput" placeholder="Buscar usuario..." autocomplete="off">
+                    <div class="mini-badge" id="totalCountUI">0</div>
+                </div>
+
+                <ul id="participantsList" class="custom-scroll"></ul>
+            </div>
+
+            <div class="wheel-container">
+                <div class="wheel-glow"></div>
+                <canvas id="rouletteCanvas"></canvas>
+                <div class="pointer-arrow"></div>
+            </div>
+        </section>
+
+        <aside class="dashboard-panel">
+
+            <div class="control-group platform-card tiktok-theme">
+                <div class="card-header">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <h3>TikTok Live</h3>
+                        <div class="status-dot" id="statusDotTk"></div>
+                    </div>
+                    <span id="countTk" class="counter-badge tk-badge">0</span>
+                </div>
+
+                <div class="input-row">
+                    <input type="text" id="tiktokUser" placeholder="Usuario (sin @)" class="styled-input">
+                </div>
+
+                <div class="input-row" style="margin-top: 10px;">
+                    <input type="password" id="tiktokSession" placeholder="Pegar sessionid (Si es necesario)"
+                        class="styled-input" style="font-size: 0.85rem; border-color: #3f3f46;">
+                </div>
+
+                <div class="input-row" style="margin-top: 10px;">
+                    <input type="text" id="tiktokIdc" placeholder="Pegar target (Si es necesario)" class="styled-input"
+                        style="font-size: 0.85rem; border-color: #3f3f46;">
+                </div>
+
+                <button id="btnConnectTk" class="btn-platform">Conectar TikTok</button>
+                <button id="btnDisconnectTk" class="btn-danger-ghost" style="margin-top: 12px; display: none;">
+                    ❌ Desconectar
+                </button>
+            </div>
+
+            <div class="control-group platform-card insta-theme">
+                <div class="card-header">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <h3>Instagram Live</h3>
+                        <div class="status-dot" id="statusDotIg"></div>
+                    </div>
+                    <span id="countIg" class="counter-badge ig-badge">0</span>
+                </div>
+                <div class="input-row">
+                    <input type="text" id="instaUser" placeholder="Tu Usuario" class="styled-input">
+                    <input type="password" id="instaPass" placeholder="Tu Contraseña" class="styled-input">
+                    <input type="text" id="targetUser" placeholder="¿El Live de quién?" class="styled-input">
+                </div>
+                <button id="btnConnectIg" class="btn-platform">Conectar Instagram</button>
+                <button id="btnDisconnectIg" class="btn-danger-ghost" style="margin-top: 12px; display: none;">
+                    ❌ Desconectar
+                </button>
+            </div>
+
+            <div class="control-group platform-card system-theme">
+                <div class="card-header">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <h3>⚙️ Sistema Global</h3>
+                        <div id="systemStatusBadge" class="live-badge paused">PAUSADO</div>
+                    </div>
+                </div>
+
+                <div class="input-group-modern">
+                    <label>🔑 Palabra Clave</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="globalKeyword" placeholder="Ej: jugar" value="jugar">
+                        <span class="focus-border"></span>
+                    </div>
+                </div>
+
+                <div class="grid-2-col">
+                    <div class="input-group-modern">
+                        <label>⏱️ Segundos</label>
+                        <div class="stepper-control">
+                            <button type="button" onclick="adjustValue('spinDuration', -1)">-</button>
+                            <input type="number" id="spinDuration" value="8" min="1" max="60" readonly>
+                            <button type="button" onclick="adjustValue('spinDuration', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group-modern">
+                        <label>🛡️ Spam (s)</label>
+                        <div class="stepper-control cooldown-theme">
+                            <button type="button" onclick="adjustValue('userCooldown', -1)">-</button>
+                            <input type="number" id="userCooldown" value="5" min="0" max="60" readonly>
+                            <button type="button" onclick="adjustValue('userCooldown', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group-modern">
+                        <label>💰 Mín. Coins</label>
+                        <div class="stepper-control coins-theme">
+                            <button type="button" onclick="adjustValue('tiktokMinCoins', -10)">-</button>
+                            <input type="number" id="tiktokMinCoins" value="10" min="0" readonly>
+                            <button type="button" onclick="adjustValue('tiktokMinCoins', 10)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vip-toggle-row">
+                    <span class="vip-label">💎 MODO VIP</span>
+                    <label class="switch vip-switch">
+                        <input type="checkbox" id="vipModeCheck">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="vip-toggle-row" style="border-color: #3f3f46; background: rgba(255,255,255,0.02);">
+                    <span class="vip-label" style="color: #e4e4e7; text-shadow: none;">🔊 SONIDO FX</span>
+                    <label class="switch">
+                        <input type="checkbox" id="muteToggle" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <button id="btnObsMode" class="btn-outline"
+                    style="margin-bottom: 10px; border-color: #52525b; color: #a1a1aa;">
+                    👁️ ACTIVAR MODO OBS (PANTALLA LIMPIA)
+                </button>
+
+                <button id="btnToggle" class="btn-system-toggle paused">
+                    ▶️ REANUDAR ENTRADAS
+                </button>
+            </div>
+
+            <div class="control-group platform-card weekly-theme">
+                <div class="card-header">
+                    <h3>🏆 Sorteo Semanal</h3>
+                    <span class="weekly-icon">📅</span>
+                </div>
+
+                <p class="weekly-desc">
+                    Carga usuarios con <strong>3+ asistencias</strong> acumuladas.
+                </p>
+
+                <div class="input-row" style="gap: 5px;">
+                    <button id="btnLoadWeekly" class="btn-outline weekly-btn">
+                        📥 Cargar Finalistas
+                    </button>
+
+                    <button id="btnTopFan" class="btn-gold-shine">
+                        👑 REVELAR MVP
+                    </button>
+
+                    <button id="btnResetWeek" class="btn-danger-ghost">
+                        ♻️ Nueva Semana
+                    </button>
+
+                    <button id="btnResetYear" class="btn-danger-ghost">
+                        🧨 Nuevo Año
+                    </button>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <div class="control-group action-center">
+                <button id="spinButton" class="btn-giant" disabled>
+                    GIRAR
+                    <span class="btn-subtext">¡Buena suerte!</span>
+                </button>
+            </div>
+
+            <div class="control-group footer-tools">
+                <button id="clearButton" class="btn-danger-ghost" disabled>
+                    🗑️ Limpiar Lista
+                </button>
+                <span class="copyright"
+                    style="display: block; text-align: center; margin-top: 15px; font-size: 0.7rem; color: #3f3f46;">
+                    System: StreamLuck v3.0
+                </span>
+            </div>
+        </aside>
+
+        <div id="winnerOverlay" class="winner-overlay">
+            <div class="winner-content">
+                <h2>¡GANADOR!</h2>
+                <div id="winnerName" class="winner-name">—</div>
+
+                <div class="winner-actions">
+                    <a id="verifyBtn" href="#" target="_blank" class="btn-verify">
+                        🔍 Verificar Perfil
+                    </a>
+                    <button id="continueButton" class="btn-white">Continuar →</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="fidelityOverlay" class="winner-overlay">
+            <div class="winner-content fidelity-theme">
+                <div class="crown-anim">👑</div>
+                <h3 class="fidelity-subtitle">MVP DEL CANAL</h3>
+                <div id="fidelityName" class="winner-name gold-text">—</div>
+
+                <div class="fidelity-stats">
+                    <span id="fidelityDays" class="big-number">0</span>
+                    <span class="label-days">ASISTENCIAS</span>
+                </div>
+
+                <div class="winner-actions">
+                    <button id="closeFidelityBtn" class="btn-white">¡Felicidades!</button>
+                </div>
+            </div>
+        </div>
+
+        <canvas id="confettiCanvas"></canvas>
+    </main>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div id="obsControls" class="obs-controls">
+
+        <div class="obs-module">
+            <label>📡 SEÑAL</label>
+            <div class="obs-status-row">
+                <div id="obsDotTk" class="obs-status-icon tk">🎵</div>
+                <div id="obsDotIg" class="obs-status-icon ig">📸</div>
+            </div>
+        </div>
+
+        <div class="obs-divider"></div>
+
+        <div class="obs-module">
+            <label>👥 TOTAL</label>
+            <div id="obsTotalCount" class="obs-counter-display">0</div>
+        </div>
+
+        <div class="obs-divider"></div>
+
+        <div class="obs-module">
+            <label>🔑 PALABRA</label>
+            <input type="text" id="obsKeyword" placeholder="Ej: jugar" class="obs-input-dark">
+        </div>
+
+        <div class="obs-divider"></div>
+
+        <div class="obs-module">
+            <label>⏱️ TIEMPO</label>
+            <div class="stepper-control obs-stepper">
+                <button onclick="adjustValue('obsDuration', -1)">-</button>
+                <input type="number" id="obsDuration" min="1" max="60" readonly>
+                <button onclick="adjustValue('obsDuration', 1)">+</button>
+            </div>
+        </div>
+
+        <div class="obs-divider"></div>
+
+        <div class="obs-module">
+            <label>TOOLS</label>
+            <div class="obs-tools-row">
+                <button id="btnObsMvp" class="btn-obs-tool" title="Calcular MVP">👑</button>
+                <button id="btnObsClear" class="btn-obs-tool danger" title="Limpiar Lista">🗑️</button>
+                <button id="btnObsMute" class="btn-obs-tool" title="Silenciar/Activar Sonido">🔊</button>
+            </div>
+        </div>
+
+        <div class="obs-divider"></div>
+
+        <div class="obs-actions">
+            <button id="btnObsPause" class="btn-obs-action">⏸️</button>
+            <button id="btnObsSpin" class="btn-obs-action giant">GIRAR</button>
+            <button id="btnObsExit" class="btn-obs-action exit">❌</button>
+        </div>
+    </div>
+
+    <div class="obs-branding">
+        <h1>STREAMLUCK</h1>
+        <span>SYSTEM V21</span>
+    </div>
+
+    <div id="customModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>⚠️ Confirmación</h3>
+            <p id="modalMessage">¿Estás seguro?</p>
+            <div class="modal-actions">
+                <button id="modalCancel" class="btn-ghost">Cancelar</button>
+                <button id="modalConfirm" class="btn-danger-filled">Sí, continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>

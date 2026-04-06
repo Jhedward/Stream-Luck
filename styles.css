@@ -1,0 +1,1915 @@
+:root {
+    --font: 'Inter', system-ui, sans-serif;
+    --bg-main: #09090b;
+    --bg-panel: #131316;
+    --bg-card: #000000;
+    --border: #27272a;
+    --border-highlight: #3f3f46;
+    --tiktok-cyan: #00f2ea;
+    --tiktok-red: #ff0050;
+    --insta-grad: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    --primary: #8b5cf6;
+    --accent: #f43f5e;
+    --success: #10b981;
+    --radius: 16px;
+    --z-background: -1;
+    --z-normal: 1;
+    --z-panel: 20;
+    --z-search: 50;
+    --z-overlay: 100;
+    --z-modal: 200;
+    --z-toast: 9999;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: #3f3f46 var(--bg-main);
+}
+
+html,
+body {
+    height: 100%;
+    font-family: var(--font);
+    background: var(--bg-main);
+    color: #fff;
+    overflow: hidden;
+}
+
+/* Scrollbars */
+.custom-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+    background: #3f3f46;
+    border-radius: 4px;
+}
+
+.main-layout {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    height: 100vh;
+}
+
+.visual-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    padding: 20px;
+    background-color: var(--bg-main);
+    overflow: hidden;
+}
+
+.dashboard-panel {
+    background: linear-gradient(to bottom, #1a1a20, var(--bg-panel));
+    border-left: 2px solid var(--primary);
+    box-shadow: -5px 0 30px rgba(139, 92, 246, 0.15);
+    padding: 35px 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    overflow-y: auto;
+    z-index: var(--z-panel);
+}
+
+.footer-tools {
+    margin-top: auto;
+}
+
+.action-center {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+}
+
+.divider {
+    border: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+    margin: 10px 0;
+    opacity: 0.5;
+}
+
+@media (max-width: 900px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow-y: auto;
+    }
+
+    .dashboard-panel {
+        order: 2;
+        border-left: none;
+        border-top: 2px solid var(--primary);
+        padding: 30px 20px 60px 20px;
+        height: auto;
+    }
+
+    .visual-stage {
+        height: 55vh;
+        padding: 40px 20px;
+    }
+}
+
+/* --- MODO OBS / STREAMING --- */
+
+/* Cuando el body tiene la clase 'obs-mode', ocurre la magia */
+body.obs-mode {
+    background: transparent !important;
+    /* Fondo transparente para OBS */
+}
+
+body.obs-mode .main-layout {
+    grid-template-columns: 1fr;
+    /* Elimina la columna del panel */
+    background: var(--bg-main) !important;
+}
+
+/* OCULTAR ELEMENTOS INNECESARIOS */
+body.obs-mode .dashboard-panel,
+body.obs-mode .search-widget,
+/* Cuadrícula de fondo */
+body.obs-mode .visual-stage::after,
+/* Glow central de fondo */
+body.obs-mode .overlay-header {
+    display: none !important;
+}
+
+/* AJUSTAR EL ESCENARIO VISUAL */
+body.obs-mode .visual-stage {
+    background: transparent !important;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* La ruleta debe verse bien */
+body.obs-mode .wheel-container {
+    transform: scale(1.1);
+    /* Hacemos la ruleta un poco más grande */
+}
+
+/* Indicador para salir */
+#obsExitHint {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+    z-index: 9999;
+}
+
+body.obs-mode #obsExitHint {
+    opacity: 1;
+    animation: fadeOutHint 3s forwards 2s;
+    /* Se muestra y luego desaparece solo */
+}
+
+@keyframes fadeOutHint {
+    to {
+        opacity: 0;
+    }
+}
+
+/* --- EN LAYOUT.CSS (Agregar al final) --- */
+
+/* Por defecto, la barra está oculta */
+.obs-controls {
+    display: none;
+    align-items: center;
+    /* Asegura centrado vertical */
+    gap: 15px;
+    /* Espacio entre elementos */
+}
+
+/* Cuando el body tiene .obs-mode, mostramos la barra */
+body.obs-mode .obs-controls {
+    display: flex;
+    align-items: flex-end;
+    /* Alineamos abajo para que los labels queden arriba */
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 15px;
+    z-index: 10000;
+
+    /* Fondo Glassmorphism Oscuro */
+    background: rgba(15, 15, 17, 0.95);
+    padding: 15px 25px;
+    border-radius: 16px;
+    border: 1px solid #3f3f46;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+
+    animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes slideUp {
+    from {
+        transform: translate(-50%, 100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translate(-50%, 0);
+        opacity: 1;
+    }
+}
+
+/* Estilo de los botones flotantes */
+.btn-obs-action {
+    height: 38px;
+    padding: 0 15px;
+    background: transparent;
+    border: 2px solid #fff;
+    color: #fff;
+    border-radius: 8px;
+    /* Un poco más cuadrados para coincidir */
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-obs-action:hover {
+    background: #fff;
+    color: #000;
+    transform: translateY(-2px);
+}
+
+/* Botón GIRAR destacado */
+.btn-obs-action.giant {
+    /* 1. El mismo degradado que el botón grande */
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+
+    /* 2. Quitamos el borde para que se vea limpio como el original */
+    border: none;
+
+    /* 3. Ajuste de tamaño para la barra (se mantiene compacto) */
+    padding: 0 30px;
+    font-size: 1rem;
+    letter-spacing: 1px;
+
+    /* 4. Sombra/Glow idéntico pero escalado */
+    box-shadow: 0 5px 15px rgba(139, 92, 246, 0.4);
+
+    /* Aseguramos color de texto */
+    color: #fff;
+}
+
+.btn-obs-action.giant:hover {
+    /* Efecto Hover: Más brillo y ligero aumento */
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    box-shadow: 0 0 25px rgba(139, 92, 246, 0.7);
+    transform: translateY(-2px) scale(1.05);
+    color: #fff;
+}
+
+.btn-obs-action.giant:disabled {
+    background: #27272a !important;
+    /* Gris oscuro plano */
+    color: #52525b !important;
+    /* Texto gris apagado */
+    cursor: not-allowed;
+    box-shadow: none !important;
+    /* Sin brillo */
+    transform: none !important;
+    /* Sin movimiento */
+}
+
+/* Botón Salir */
+.btn-obs-action.exit {
+    border-color: #ef4444;
+    color: #ef4444;
+    padding: 0 12px;
+}
+
+.btn-obs-action.exit:hover {
+    background: #ef4444;
+    color: #fff;
+}
+
+.obs-input-group {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 5px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.obs-icon {
+    font-size: 0.9rem;
+    margin-right: 8px;
+    opacity: 0.7;
+}
+
+/* El campo de texto en sí */
+.obs-field {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    outline: none;
+    width: 80px;
+    /* Ancho fijo para palabra clave */
+}
+
+.obs-field::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+/* Divisor vertical decorativo */
+.obs-divider {
+    width: 1px;
+    height: 35px;
+    background: #3f3f46;
+    margin: 0 5px;
+    align-self: center;
+}
+
+.obs-module {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.obs-module label {
+    font-size: 0.7rem;
+    color: #a1a1aa;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-left: 2px;
+}
+
+/* 1. Input Palabra Clave (Estilo Sistema) */
+.obs-input-dark {
+    background: #09090b;
+    border: 1px solid #27272a;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 800;
+    width: 120px;
+    text-align: center;
+    font-size: 0.9rem;
+    height: 38px;
+    /* Altura fija para alinear */
+    outline: none;
+    transition: 0.3s;
+}
+
+.obs-input-dark:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+}
+
+/* 2. Stepper Tiempo (Estilo Sistema) */
+.obs-stepper {
+    /* Hereda .stepper-control pero ajustamos tamaño */
+    height: 38px;
+    /* Misma altura que el input */
+    width: 100px;
+}
+
+/* Forzamos estilos internos por si acaso */
+.obs-stepper button {
+    width: 30px;
+    height: 100%;
+    background: #18181b;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.obs-stepper button:hover {
+    background: #27272a;
+    color: var(--primary);
+}
+
+.obs-stepper input {
+    height: 100%;
+    font-size: 0.9rem;
+    background: #09090b;
+}
+
+.obs-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.obs-status-row {
+    display: flex;
+    gap: 8px;
+    background: #09090b;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #27272a;
+    height: 38px;
+    align-items: center;
+}
+
+.obs-status-icon {
+    font-size: 1rem;
+    opacity: 0.3;
+    /* Apagado por defecto */
+    filter: grayscale(100%);
+    transition: all 0.3s ease;
+    text-shadow: none;
+}
+
+/* Estado ACTIVO (Conectado) */
+.obs-status-icon.active {
+    opacity: 1;
+    filter: grayscale(0%);
+    transform: scale(1.1);
+}
+
+/* Brillos específicos cuando están activos */
+.obs-status-icon.tk.active {
+    text-shadow: 0 0 10px var(--tiktok-cyan);
+}
+
+.obs-status-icon.ig.active {
+    text-shadow: 0 0 10px #f09433;
+}
+
+/* 2. Contador de Participantes */
+.obs-counter-display {
+    background: #09090b;
+    border: 1px solid #27272a;
+    color: #fff;
+    font-family: var(--font, sans-serif);
+    font-weight: 800;
+    font-size: 1.1rem;
+    height: 38px;
+    min-width: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+    color: var(--primary);
+    /* Texto violeta neón */
+}
+
+/* Contenedor de herramientas */
+.obs-tools-row {
+    display: flex;
+    gap: 6px;
+}
+
+/* Botones Cuadrados Pequeños */
+.btn-obs-tool {
+    width: 38px;
+    height: 38px;
+    border: 1px solid #3f3f46;
+    background: #18181b;
+    border-radius: 8px;
+    color: #e4e4e7;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-obs-tool:hover {
+    background: #27272a;
+    border-color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+}
+
+/* Botón Danger (Papelera) */
+.btn-obs-tool.danger:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #ef4444;
+    color: #ef4444;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+}
+
+/* Botón Activo (Para Mute o MVP presionado) */
+.btn-obs-tool:active {
+    transform: scale(0.95);
+}
+
+/* STREAMLUCK v21 - COMPONENTS.CSS (Versión Final Perfecta) */
+
+/* --- TARJETAS (ESTRUCTURA BASE) --- */
+.platform-card {
+    background: linear-gradient(145deg, #0f0f11 0%, #050505 100%);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+    /* Borde base sólido */
+    border: 1px solid #27272a;
+
+    /* CORRECCIONES DE VISIBILIDAD */
+    position: relative;
+    overflow: visible;
+    /* Permite que se vean sombras y tooltips */
+    flex-shrink: 0;
+    /* Evita que se aplasten */
+    height: auto;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.platform-card h3 {
+    font-size: 1.1rem;
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* --- TEMAS VISUALES (COLORES) --- */
+
+/* TIKTOK (Cyan) */
+.tiktok-theme {
+    border-color: rgba(0, 242, 234, 0.5);
+    box-shadow: inset 0 0 30px rgba(0, 242, 234, 0.05);
+}
+
+.tiktok-theme h3 {
+    color: var(--tiktok-cyan);
+    text-shadow: 0 0 15px rgba(0, 242, 234, 0.4);
+}
+
+.tiktok-theme .styled-input:focus {
+    border-color: var(--tiktok-cyan);
+    box-shadow: 0 0 15px rgba(0, 242, 234, 0.2);
+}
+
+/* INSTAGRAM (Rojo/Naranja) */
+.insta-theme {
+    border-color: rgba(220, 39, 67, 0.5);
+    box-shadow: inset 0 0 30px rgba(220, 39, 67, 0.05);
+}
+
+.insta-theme h3 {
+    background: var(--insta-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 10px rgba(220, 39, 67, 0.3));
+}
+
+.insta-theme .styled-input:focus {
+    border-color: #f43f5e;
+    box-shadow: 0 0 15px rgba(244, 63, 94, 0.2);
+}
+
+/* SISTEMA GLOBAL (Violeta) */
+.system-theme {
+    border-color: rgba(139, 92, 246, 0.5);
+    box-shadow: inset 0 0 30px rgba(139, 92, 246, 0.05);
+}
+
+.system-theme h3 {
+    color: var(--primary);
+    text-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+}
+
+/* SEMANAL (Dorado) */
+.weekly-theme {
+    border-color: rgba(234, 179, 8, 0.5);
+    box-shadow: inset 0 0 30px rgba(234, 179, 8, 0.05);
+}
+
+.weekly-theme h3 {
+    color: #fbbf24;
+    text-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
+}
+
+.weekly-icon {
+    font-size: 1.2rem;
+    filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.5));
+}
+
+.weekly-desc {
+    font-size: 0.85rem;
+    color: #a1a1aa;
+    margin-bottom: 15px;
+    line-height: 1.4;
+    font-weight: 500;
+}
+
+/* --- INPUTS UNIFICADOS --- */
+.input-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.styled-input,
+.input-wrapper input {
+    width: 100%;
+    background: #09090b;
+    border: 1px solid #27272a;
+    border-radius: 8px;
+    padding: 12px 15px;
+    color: #fff;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 0.5px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.styled-input:focus,
+.input-wrapper input:focus {
+    outline: none;
+    transform: translateY(-2px);
+}
+
+::placeholder {
+    color: #52525b;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+}
+
+/* --- BOTONES DE ACCIÓN (ESTANDARIZADOS 48PX) --- */
+
+/* Clase base para botones Ghost (Conectar, Cargar, Outline) */
+.btn-platform,
+.weekly-btn,
+.btn-outline {
+    width: 100%;
+    height: 48px;
+    /* ALTURA FIJA */
+    padding: 0 15px;
+    margin-top: 15px;
+    background: transparent;
+    border: 2px solid;
+    border-radius: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Centrado Flex */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+}
+
+/* Hover Effects */
+.btn-platform:hover:not(:disabled),
+.weekly-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    color: #000;
+}
+
+/* TikTok Colors */
+#btnConnectTk {
+    border-color: var(--tiktok-cyan);
+    color: var(--tiktok-cyan);
+}
+
+#btnConnectTk:hover:not(:disabled) {
+    background: var(--tiktok-cyan);
+    box-shadow: 0 0 25px rgba(0, 242, 234, 0.4);
+}
+
+/* Instagram Colors */
+#btnConnectIg {
+    border-color: #f43f5e;
+    color: #f43f5e;
+}
+
+#btnConnectIg:hover:not(:disabled) {
+    background: linear-gradient(45deg, #f09433, #dc2743);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 0 25px rgba(220, 39, 67, 0.4);
+}
+
+/* Weekly Colors */
+.weekly-btn {
+    border-color: #fbbf24;
+    color: #fbbf24;
+    margin-top: 10px;
+}
+
+.weekly-btn:hover:not(:disabled) {
+    background: #fbbf24;
+    box-shadow: 0 0 25px rgba(251, 191, 36, 0.4);
+}
+
+/* Outline Generic */
+.btn-outline {
+    border-color: var(--border-highlight);
+    color: #a1a1aa;
+}
+
+.btn-outline:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: #fff;
+    background: rgba(139, 92, 246, 0.1);
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
+}
+
+/* Estados Disabled */
+button:disabled,
+.btn-platform:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    filter: grayscale(1);
+    border-color: #3f3f46 !important;
+    color: #52525b !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+/* --- BOTONES DE PELIGRO/RESET (ESTANDARIZADOS 48PX) --- */
+.btn-danger-ghost {
+    width: 100%;
+    height: 48px;
+    /* ALTURA FIJA IGUAL AL RESTO */
+    padding: 0 15px;
+    background: transparent;
+    color: #ef4444;
+    border: 2px solid rgba(239, 68, 68, 0.5);
+    /* Borde sólido */
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 800;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    /* Letra igual al resto */
+
+    /* Centrado Flex */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.btn-danger-ghost:hover:not(:disabled) {
+    background: #ef4444;
+    color: #fff;
+    border-color: #ef4444;
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+}
+
+/* --- BOTÓN GIGANTE (GIRAR) - Único diferente --- */
+.btn-giant {
+    width: 100%;
+    padding: 35px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border: none;
+    border-radius: 24px;
+    color: #fff;
+    font-size: 2.2rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 10px 40px -5px rgba(139, 92, 246, 0.5);
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+}
+
+.btn-giant:hover:not(:disabled) {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 25px 60px -10px rgba(139, 92, 246, 0.7);
+}
+
+.btn-giant:disabled {
+    background: #27272a;
+    color: #52525b;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.btn-subtext {
+    font-size: 0.9rem;
+    font-weight: 500;
+    opacity: 0.8;
+    margin-top: 8px;
+}
+
+/* Botón MVP (Dorado especial) */
+.btn-gold-shine {
+    width: 100%;
+    height: 48px;
+    /* ALTURA FIJA */
+    padding: 0 15px;
+    background: linear-gradient(45deg, #f59e0b, #fbbf24, #f59e0b);
+    background-size: 200% auto;
+    color: #000;
+    font-weight: 900;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    animation: shineGold 3s linear infinite;
+    margin-top: 8px;
+    text-transform: uppercase;
+
+    /* Centrado */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+@keyframes shineGold {
+    to {
+        background-position: 200% center;
+    }
+}
+
+/* --- CONTROLES SISTEMA GLOBAL --- */
+
+.grid-2-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.live-badge {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+    text-transform: uppercase;
+}
+
+.live-badge.paused {
+    background: #3f3f46;
+    color: #a1a1aa;
+    border: 1px solid #52525b;
+}
+
+.live-badge.active {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid #10b981;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+    animation: pulseGreen 2s infinite;
+}
+
+@keyframes pulseGreen {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.7;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+.input-group-modern label {
+    display: block;
+    font-size: 0.75rem;
+    color: #a1a1aa;
+    margin-bottom: 6px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+/* Steppers (+/-) */
+.stepper-control {
+    display: flex;
+    align-items: center;
+    background: #09090b;
+    border: 1px solid #27272a;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.stepper-control button {
+    background: #18181b;
+    border: none;
+    color: #fff;
+    width: 35px;
+    height: 38px;
+    cursor: pointer;
+    font-weight: 900;
+    font-size: 1.1rem;
+    transition: 0.2s;
+}
+
+.stepper-control button:hover {
+    background: #27272a;
+    color: var(--primary);
+}
+
+.stepper-control input {
+    background: transparent;
+    border: none;
+    text-align: center;
+    width: 100%;
+    color: #fff;
+    font-weight: 800;
+    -moz-appearance: textfield;
+}
+
+.stepper-control input::-webkit-outer-spin-button,
+.stepper-control input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.stepper-control.coins-theme button:hover {
+    color: var(--tiktok-cyan);
+}
+
+.stepper-control.coins-theme input {
+    color: var(--tiktok-cyan);
+}
+
+/* VIP Toggle */
+.vip-toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: linear-gradient(90deg, rgba(234, 179, 8, 0.05), transparent);
+    border: 1px solid rgba(234, 179, 8, 0.2);
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.vip-label {
+    color: #fbbf24;
+    font-weight: 800;
+    font-size: 0.85rem;
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.3);
+}
+
+/* Switch */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 22px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #3f3f46;
+    transition: .4s;
+    border-radius: 22px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked+.slider {
+    background-color: #fbbf24;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+
+input:checked+.slider:before {
+    transform: translateX(18px);
+}
+
+/* Botón Toggle Sistema (Pausar/Reanudar) */
+.btn-system-toggle {
+    width: 100%;
+    height: 48px;
+    /* ALTURA FIJA */
+    padding: 0 15px;
+    border-radius: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s;
+    text-transform: uppercase;
+
+    /* Centrado */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.btn-system-toggle.paused {
+    background: transparent;
+    border: 2px solid #10b981;
+    color: #10b981;
+}
+
+.btn-system-toggle.paused:hover {
+    background: #10b981;
+    color: #000;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+}
+
+.btn-system-toggle.active {
+    background: rgba(239, 68, 68, 0.1);
+    border: 2px solid #ef4444;
+    color: #ef4444;
+}
+
+.btn-system-toggle.active:hover {
+    background: #ef4444;
+    color: #fff;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+}
+
+/* Badges Status */
+.status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #27272a;
+    border: 1px solid #3f3f46;
+    transition: all 0.4s;
+}
+
+.status-dot.active {
+    background: var(--success);
+    border-color: #34d399;
+    box-shadow: 0 0 10px var(--success);
+}
+
+.counter-badge {
+    background: #000;
+    border: 1px solid #27272a;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 6px;
+}
+
+.tk-badge {
+    color: var(--tiktok-cyan);
+    border-color: rgba(0, 242, 234, 0.3);
+}
+
+.ig-badge {
+    color: #f09433;
+    border-color: rgba(240, 148, 51, 0.3);
+}
+
+.grid-3-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+/* Tema Rojo Suave para el Cooldown (Indica restricción/escudo) */
+.stepper-control.cooldown-theme button:hover {
+    color: #f43f5e;
+}
+
+.stepper-control.cooldown-theme input {
+    color: #f43f5e;
+}
+
+/* Fondos y Efectos */
+.visual-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 30px 30px;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.visual-stage::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 150%;
+    height: 150%;
+    background: radial-gradient(circle at center, rgba(139, 92, 246, 0.1) 0%, transparent 60%);
+    z-index: var(--z-background);
+    animation: bgPulse 8s ease-in-out infinite alternate;
+}
+
+@keyframes bgPulse {
+    0% {
+        opacity: 0.3;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+
+    100% {
+        opacity: 0.7;
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+}
+
+.overlay-header {
+    text-align: center;
+    margin-bottom: 25px;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    /* Asegura orden */
+    flex-direction: column;
+    align-items: center;
+}
+
+/* 2. EL TÍTULO H1 (La clase está directa en el H1) */
+h1.page-title {
+    font-size: 2.5rem;
+    /* Tamaño grande */
+    font-weight: 900;
+    /* Extra grueso */
+    letter-spacing: 2px;
+    margin: 0;
+    line-height: 1;
+
+    /* El Degradado Plateado Limpio */
+    background: linear-gradient(to right, #ffffff 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    /* IMPORTANTE: Forzamos borrar sombras o efectos glitch viejos */
+    text-shadow: none !important;
+    animation: none !important;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
+}
+
+/* 3. EL SUBTÍTULO (Span dentro del Header) */
+.overlay-header span {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--primary);
+    /* Violeta */
+    font-weight: 800;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    margin-top: 8px;
+    opacity: 0.9;
+}
+
+@media (max-width: 900px) {
+    .page-title {
+        font-size: 2rem;
+    }
+}
+
+/* Ruleta */
+.wheel-container {
+    position: relative;
+    width: 90%;
+    max-width: 650px;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 900px) {
+    .wheel-container {
+        max-width: 400px;
+    }
+}
+
+.wheel-glow {
+    position: absolute;
+    inset: 50px;
+    border-radius: 50%;
+    background: var(--primary);
+    filter: blur(80px);
+    opacity: 0.25;
+    z-index: var(--z-normal);
+}
+
+#rouletteCanvas {
+    width: 100%;
+    height: auto;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 25px 50px rgba(0, 0, 0, 0.6));
+}
+
+.pointer-arrow {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 40px solid #fff;
+    filter: drop-shadow(0 0 15px #fff);
+    animation: floatSimple 2s ease-in-out infinite alternate;
+}
+
+.pointer-arrow::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15px;
+    height: 15px;
+    background: var(--primary);
+    border-radius: 50%;
+    filter: blur(8px);
+    opacity: 0.8;
+    animation: pointerTipPulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes pointerTipPulse {
+    from {
+        opacity: 0.6;
+        transform: translateX(-50%) scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.2);
+    }
+}
+
+@keyframes floatSimple {
+    from {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    to {
+        transform: translateX(-50%) translateY(-10px);
+    }
+}
+
+/* --- TÍTULO MODO OBS (Copia exacta del estilo Normal) --- */
+
+/* 1. Oculto por defecto en modo normal */
+.obs-branding {
+    display: none;
+}
+
+/* 2. Visible solo en Modo OBS */
+body.obs-mode .obs-branding {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    position: fixed;
+    top: 40px;
+    /* Distancia desde el techo */
+    left: 0;
+    width: 100%;
+    /* Ancho total para centrar */
+    z-index: 50;
+    /* Por encima de la ruleta */
+    pointer-events: none;
+    /* Ignora clicks */
+
+    /* Animación suave al aparecer */
+    animation: fadeInTitle 0.8s ease-out;
+}
+
+/* ESTILO DEL TEXTO "STREAMLUCK" */
+body.obs-mode .obs-branding h1 {
+    font-size: 2.5rem;
+    /* Tamaño grande pero elegante */
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin: 0;
+    line-height: 1;
+
+    /* Degradado Blanco -> Plata (Estilo "Clean") */
+    background: linear-gradient(to right, #ffffff 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    /* Sin sombras sucias */
+    text-shadow: none;
+}
+
+/* ESTILO DEL SUBTÍTULO "SYSTEM V21" */
+body.obs-mode .obs-branding span {
+    font-size: 0.85rem;
+    color: var(--primary);
+    /* Violeta de la marca */
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: 5px;
+    opacity: 0.9;
+}
+
+/* Animación de entrada */
+@keyframes fadeInTitle {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- WIDGET BUSCADOR --- */
+.search-widget {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    width: 320px;
+    /* MÁS ANCHO: Antes 260px */
+    max-height: 500px;
+    /* Un poco más alto */
+    background: rgba(9, 9, 11, 0.95);
+    /* Más sólido para leer mejor */
+    border: 1px solid #3f3f46;
+    border-radius: 16px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    z-index: var(--z-search);
+    overflow: hidden;
+    transition: height 0.3s ease;
+}
+
+/* --- TABS ESTILO "CÁPSULA" --- */
+.search-tabs {
+    display: flex;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 6px;
+    gap: 4px;
+    border-bottom: 1px solid #27272a;
+}
+
+.search-tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #71717a;
+    padding: 8px 4px;
+    font-weight: 700;
+    font-size: 0.75rem;
+    cursor: pointer;
+    border-radius: 8px;
+    /* Bordes redondeados */
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Centrado de icono y texto */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.search-tab:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Estado Activo (Brillo Violeta) */
+.search-tab.active {
+    color: #fff;
+    background: rgba(139, 92, 246, 0.15);
+    /* Fondo suave */
+    box-shadow: inset 0 0 0 1px var(--primary);
+    /* Borde interior brillante */
+    text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+}
+
+/* --- HEADER DEL BUSCADOR --- */
+.search-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border-bottom: 1px solid #27272a;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.02), transparent);
+}
+
+.search-header input {
+    background: transparent;
+    border: none;
+    color: #fff;
+    width: 100%;
+    outline: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.mini-badge {
+    font-size: 0.7rem;
+    background: #27272a;
+    color: #fff;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 800;
+    border: 1px solid #3f3f46;
+}
+
+/* --- LISTA DE RESULTADOS --- */
+#participantsList {
+    list-style: none;
+    overflow-y: auto;
+    padding: 8px;
+    margin: 0;
+}
+
+.list-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    /* Más espacio vertical */
+    margin-bottom: 4px;
+    border-radius: 8px;
+    color: #e4e4e7;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    /* Para evitar saltos al hacer hover */
+}
+
+.list-item:hover {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: #27272a;
+    transform: translateX(2px);
+}
+
+.list-item .user-name {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    font-weight: 500;
+}
+
+/* Iconos de Plataforma más grandes */
+.icon-tk,
+.icon-ig {
+    font-size: 1.1rem;
+    filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.5));
+}
+
+.icon-tk {
+    color: var(--tiktok-cyan);
+}
+
+.icon-ig {
+    color: #f09433;
+}
+
+/* --- BADGE DE DÍAS (Dorada) --- */
+.days-badge {
+    margin-left: auto;
+    background: rgba(234, 179, 8, 0.1);
+    /* Fondo amarillo muy suave */
+    color: #fbbf24;
+    /* Texto amarillo oro */
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    border: 1px solid rgba(234, 179, 8, 0.3);
+    box-shadow: 0 0 10px rgba(234, 179, 8, 0.1);
+    /* Brillo sutil */
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* --- GANADOR OVERLAY --- */
+.winner-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: var(--z-overlay);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.4s ease-out;
+    backdrop-filter: blur(8px);
+}
+
+.winner-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.winner-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 100px rgba(139, 92, 246, 0.2);
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, rgba(0, 0, 0, 0.95) 70%);
+    padding: 50px;
+    border-radius: 30px;
+    width: auto;
+    max-width: 90%;
+    transform: scale(0.8);
+    transition: 0.5s;
+    position: relative;
+    z-index: 102;
+}
+
+.winner-overlay.show .winner-content {
+    transform: scale(1);
+}
+
+.winner-content h2 {
+    color: var(--primary);
+    font-size: 1.5rem;
+    letter-spacing: 4px;
+    margin-bottom: 0;
+}
+
+.winner-name {
+    font-size: 5rem;
+    font-weight: 900;
+    line-height: 1.1;
+    margin: 20px 0;
+    background: linear-gradient(to right, #fff, var(--primary), #fff);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 30px rgba(139, 92, 246, 0.6));
+    animation: shine 3s linear infinite;
+}
+
+@keyframes shine {
+    to {
+        background-position: 200% center;
+    }
+}
+
+.btn-white {
+    padding: 18px 45px;
+    border-radius: 50px;
+    border: none;
+    background: #fff;
+    color: #000;
+    font-weight: 900;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-white:hover {
+    transform: scale(1.05);
+}
+
+.btn-verify {
+    padding: 16px 30px;
+    border-radius: 50px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.winner-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+/* MVP Theme Overrides */
+.fidelity-theme {
+    border-color: #fbbf24;
+    box-shadow: 0 0 100px rgba(251, 191, 36, 0.2);
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.1) 0%, rgba(0, 0, 0, 0.95) 70%);
+}
+
+.fidelity-subtitle {
+    color: #fbbf24;
+    font-size: 1.5rem;
+    letter-spacing: 4px;
+    margin-bottom: 0;
+    text-transform: uppercase;
+}
+
+.gold-text {
+    background: linear-gradient(to right, #fff, #fbbf24, #fff) !important;
+    background-size: 200% auto !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
+    filter: drop-shadow(0 0 30px rgba(251, 191, 36, 0.6)) !important;
+}
+
+.btn-gold-shine {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(45deg, #f59e0b, #fbbf24, #f59e0b);
+    background-size: 200% auto;
+    color: #000;
+    font-weight: 900;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    animation: shineGold 3s linear infinite;
+    margin-top: 5px;
+}
+
+@keyframes shineGold {
+    to {
+        background-position: 200% center;
+    }
+}
+
+.crown-anim {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 15px;
+    animation: floatCrown 2s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 20px #fbbf24);
+}
+
+@keyframes floatCrown {
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(-10px);
+    }
+}
+
+/* --- TOASTS & MODALS --- */
+.toast-container {
+    position: fixed;
+    top: 25px;
+    left: 25px;
+    /* A la izquierda para no tapar el buscador */
+    z-index: 9999;
+    /* Siempre encima de todo */
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    pointer-events: none;
+    /* Permite clic a través del área vacía */
+}
+
+.toast {
+    min-width: 300px;
+    max-width: 380px;
+
+    /* Estética Glassmorphism (Igual a tu barra OBS) */
+    background: rgba(15, 15, 17, 0.95);
+    backdrop-filter: blur(12px);
+
+    /* Borde sutil metálico */
+    border: 1px solid #3f3f46;
+    border-left-width: 0;
+    /* Quitamos borde izquierdo para poner el neón */
+
+    padding: 16px 20px;
+    border-radius: 12px;
+
+    /* Texto */
+    color: #fff;
+    font-family: var(--font, sans-serif);
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+
+    /* Layout interno */
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    /* Sombra profunda */
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.6);
+
+    /* Animación de entrada */
+    opacity: 0;
+    transform: translateX(-50px) scale(0.95);
+    animation: toastEnter 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+
+    pointer-events: all;
+    position: relative;
+    overflow: hidden;
+}
+
+.toast::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    /* Color base */
+    background: #8b5cf6;
+    box-shadow: 0 0 15px #8b5cf6;
+}
+
+/* 1. ÉXITO (Verde Neón - Conexiones, Ganadores) */
+.toast.success::before {
+    background: #10b981;
+    box-shadow: 0 0 15px #10b981;
+}
+
+.toast.success {
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+/* 2. ERROR (Rojo TikTok - Fallos, Desconexiones) */
+.toast.error::before {
+    background: #ff0050;
+    box-shadow: 0 0 15px #ff0050;
+}
+
+.toast.error {
+    border-color: rgba(255, 0, 80, 0.3);
+}
+
+/* 3. INFO (Violeta Marca - Sistema, Pausas) */
+.toast.info::before {
+    background: var(--primary, #8b5cf6);
+    box-shadow: 0 0 15px var(--primary, #8b5cf6);
+}
+
+.toast.info {
+    border-color: rgba(139, 92, 246, 0.3);
+}
+
+@keyframes toastEnter {
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+#confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 101;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal-box {
+    background: #1a1a1a;
+    border: 1px solid #3f3f46;
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    transform: scale(0.8);
+    transition: 0.3s;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    max-width: 400px;
+    width: 90%;
+}
+
+.modal-overlay.active .modal-box {
+    transform: scale(1);
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 25px;
+}
+
+.btn-ghost {
+    background: transparent;
+    color: #fff;
+    border: 1px solid #3f3f46;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-danger-filled {
+    background: var(--tiktok-red);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* --- OPTIMIZACIÓN DE RENDIMIENTO (MODO OBS) --- */
+/* Desactivar efectos pesados para liberar GPU */
+body.obs-mode * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+
+/* Reemplazo visual: Fondo sólido en lugar de vidrio */
+body.obs-mode .search-widget,
+body.obs-mode .toast,
+body.obs-mode .obs-controls {
+    background: rgba(9, 9, 11, 0.98) !important;
+    border: 1px solid #3f3f46;
+}
